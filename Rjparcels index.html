@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RJ TRACKING | V11 Ultimate ETA & Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0216;
+            --panel-bg: rgba(20, 15, 35, 0.85);
+            --accent-cyan: #06b6d4;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif;
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            padding: 2rem 1rem; overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 30%, rgba(70, 20, 110, 0.3), transparent 60%);
+        }
+
+        /* =========================================
+           ACHTERGROND: WATERMERK, STERREN & NEON
+           ========================================= */
+        .background-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; pointer-events: none; overflow: hidden; display: flex; justify-content: center; align-items: center;
+        }
+
+        .rj-watermark {
+            font-size: 50vw; font-family: 'Inter', sans-serif; font-weight: 900; color: transparent;
+            -webkit-text-stroke: 3px rgba(168, 85, 247, 0.05); text-shadow: 0 0 80px rgba(168, 85, 247, 0.05); 
+            position: absolute; user-select: none; z-index: 0; transform: translateY(-5%);
+        }
+
+        .star-wrapper { position: absolute; transform: rotate(35deg); z-index: 1; }
+        .shooting-star {
+            position: relative; height: 2px;
+            background: linear-gradient(to left, rgba(255,255,255,1) 0%, rgba(6, 182, 212, 0.5) 40%, transparent 100%); opacity: 0;
+        }
+        .shooting-star::after {
+            content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+            width: 4px; height: 4px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px 2px #fff, 0 0 25px 6px var(--accent-cyan);
+        }
+        @keyframes active-shoot {
+            0% { transform: translateX(0); width: 0px; opacity: 0; } 10% { width: 250px; opacity: 1; } 
+            80% { opacity: 1; } 100% { transform: translateX(130vw); width: 0px; opacity: 0; } 
+        }
+
+        .neon-line { position: absolute; width: 150%; height: 3px; opacity: 0.9; border-radius: 50%; z-index: 2; }
+        .line-pink {
+            top: 35%; left: -25%; background: var(--accent-pink); transform: rotate(-6deg);
+            box-shadow: 0 0 8px 1px var(--accent-pink), 0 0 15px 2px var(--accent-pink), 0 0 25px 3px var(--accent-pink);
+            animation: pulse-pink 4s infinite alternate;
+        }
+        .line-purple {
+            top: 55%; left: -25%; background: var(--accent-purple); transform: rotate(8deg);
+            box-shadow: 0 0 8px 1px var(--accent-purple), 0 0 15px 2px var(--accent-purple), 0 0 25px 3px var(--accent-purple);
+            animation: pulse-purple 5s infinite alternate;
+        }
+        @keyframes pulse-pink { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+        @keyframes pulse-purple { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        /* =========================================
+           HOOFD CONTAINER & LOGO
+           ========================================= */
+        .container {
+            width: 100%; max-width: 800px; display: flex; flex-direction: column; align-items: center;
+            position: relative; margin-top: 5vh; z-index: 10; 
+        }
+
+        .logo-container { perspective: 1000px; width: 100%; text-align: center; margin-bottom: -20px; z-index: 1; }
+        .css-3d-logo {
+            font-size: clamp(2.8rem, 12vw, 6.5rem); font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -2px; margin: 0; position: relative;
+            background: linear-gradient(110deg, #ffffff 0%, #e0f7fa 20%, #ffffff 40%, #a855f7 60%, #ffffff 80%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            transform: rotateX(20deg) rotateY(-5deg) translateY(-10px);
+            text-shadow: 0px 1px 0px #cccccc, 0px 2px 0px #c9c9c9, -1px 3px 0px #bbbbbb, -1px 4px 0px #b9b9b9, -2px 5px 0px #999999, -2px 6px 1px rgba(0,0,0,0.4), 0px 0px 15px rgba(255, 255, 255, 0.3), 0px 0px 30px rgba(6, 182, 212, 0.3);   
+        }
+        .css-3d-logo::before {
+            content: 'RJ TRACKING'; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; color: transparent;
+            text-shadow: 0 -3px 5px rgba(255, 183, 0, 0.8), 0 -8px 10px rgba(255, 106, 0, 0.7), 0 -12px 15px rgba(204, 0, 0, 0.5);
+            animation: flame-flicker 1.5s infinite alternate ease-in-out; opacity: 0.7;
+        }
+        @keyframes flame-flicker {
+            0% { text-shadow: 0 -3px 4px rgba(255, 183, 0, 0.7), 0 -6px 8px rgba(255, 106, 0, 0.6), 0 -10px 12px rgba(204, 0, 0, 0.4); opacity: 0.6; }
+            50% { text-shadow: 0 -5px 6px rgba(255, 183, 0, 0.9), 0 -11px 12px rgba(255, 106, 0, 0.8), 0 -16px 18px rgba(204, 0, 0, 0.5); opacity: 0.8; }
+            100% { text-shadow: 0 -2px 3px rgba(255, 183, 0, 0.6), 0 -9px 10px rgba(255, 106, 0, 0.7), 0 -14px 16px rgba(204, 0, 0, 0.4); opacity: 0.6; }
+        }
+
+        /* =========================================
+           ZOEKBALK
+           ========================================= */
+        .search-container { width: 100%; max-width: 650px; z-index: 10; margin-bottom: 2rem; position: relative; }
+        .search-box {
+            background: rgba(15, 10, 25, 0.8); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 0.5rem; display: flex; flex-direction: row; 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        input[type="text"] { flex: 1; background: transparent; border: none; color: var(--text-main); font-family: 'Inter', sans-serif; font-size: 1rem; padding: 1rem; outline: none; width: 100%; }
+        input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.4); }
+        .search-box button {
+            background: transparent; color: white; border: 2px solid var(--accent-purple); border-radius: 8px; padding: 0 1.5rem; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3), inset 0 0 10px rgba(168, 85, 247, 0.2); white-space: nowrap;
+        }
+        .search-box button:hover { background: var(--accent-purple); box-shadow: 0 0 20px rgba(168, 85, 247, 0.6); border-color: var(--accent-purple); }
+
+        /* =========================================
+           CARRIERS GRID
+           ========================================= */
+        .carriers-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 3rem; width: 100%; z-index: 5; }
+        .carrier-box {
+            background: rgba(15, 10, 25, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 15px; border-radius: 8px; transition: all 0.3s ease; cursor: default;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); flex: 1 1 auto; min-width: 80px; max-width: 130px;
+        }
+        .carrier-box:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.5); background: rgba(255, 255, 255, 0.05); }
+        
+        .logo-dhl { font-family: 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; color: #D40511; font-size: 1rem; letter-spacing: 1px; } .box-dhl { border-color: rgba(255, 204, 0, 0.2); }
+        .logo-postnl { font-family: 'Arial', sans-serif; font-weight: 800; color: #ec6608; font-size: 1rem; text-transform: lowercase; } .box-postnl { border-color: rgba(236, 102, 8, 0.2); }
+        .logo-dpd { font-family: 'Arial', sans-serif; font-weight: 900; color: #dc0032; font-size: 1.1rem; text-transform: lowercase; letter-spacing: -1px; } .box-dpd { border-color: rgba(220, 0, 50, 0.2); }
+        .logo-ups { font-family: 'Arial', sans-serif; font-weight: 900; color: #ffb500; font-size: 1rem; } .box-ups { border-color: rgba(255, 181, 0, 0.2); }
+        .logo-fedex { font-family: 'Arial', sans-serif; font-weight: 900; font-size: 1.1rem; letter-spacing: -1px; } .fedex-fed { color: #a855f7; } .fedex-ex { color: #ff6600; } .box-fedex { border-color: rgba(168, 85, 247, 0.3); }
+        .logo-ali { font-family: 'Arial', sans-serif; font-weight: 800; font-style: italic; color: #ff4747; font-size: 0.95rem; } .box-aliexpress { border-color: rgba(255, 71, 71, 0.2); }
+        .logo-shein { font-family: 'Inter', sans-serif; font-weight: 900; color: #fff; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase; } .box-shein { border-color: rgba(255, 255, 255, 0.2); }
+
+        /* =========================================
+           OSINT LIVE MAP (Dynamisch)
+           ========================================= */
+        .osint-map {
+            width: 100%; height: 240px; background-color: #020611; border: 1px solid rgba(6, 182, 212, 0.5);
+            border-radius: 8px; margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+        }
+        .map-iframe {
+            position: absolute; top: 50%; left: 50%; width: 100%; height: 100%;
+            transform: translate(-50%, -50%) scale(1.15); border: none; pointer-events: none; z-index: 1;
+            filter: invert(1) hue-rotate(195deg) brightness(0.6) contrast(1.5) grayscale(0.2);
+        }
+        .map-grid-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+            background-image: linear-gradient(rgba(6, 182, 212, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(6, 182, 212, 0.15) 1px, transparent 1px);
+            background-size: 25px 25px; box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+        }
+        .osint-map::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(6, 182, 212, 0.05) 51%);
+            background-size: 100% 4px; pointer-events: none; z-index: 3;
+        }
+
+        .crosshair-x { position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(6, 182, 212, 0.4); z-index: 5; }
+        .crosshair-y { position: absolute; top: 0; left: 50%; height: 100%; width: 1px; background: rgba(6, 182, 212, 0.4); z-index: 5; }
+
+        .osint-text {
+            position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent-cyan);
+            z-index: 10; text-shadow: 0 0 5px var(--accent-cyan), 0 0 10px #000; font-weight: 700;
+        }
+        .osint-top-left { top: 12px; left: 12px; }
+        .osint-bottom-right { bottom: 12px; right: 12px; text-align: right; }
+        .osint-live-tag { color: var(--accent-green); text-shadow: 0 0 5px var(--accent-green); }
+
+        .radar-ping-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; }
+        .radar-dot { width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 10px 2px var(--accent-green); }
+        .radar-ring {
+            position: absolute; top: 50%; left: 50%; width: 80px; height: 80px; border: 1px solid var(--accent-green); border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.1); opacity: 0; animation: radar-wave 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        .radar-ring.delay { animation-delay: 1s; }
+        @keyframes radar-wave { 0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; } }
+
+        /* =========================================
+           RESULTATEN EN TIJDLIJN
+           ========================================= */
+        .results-container {
+            width: 100%; margin-top: 1rem; background: var(--panel-bg); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px; padding: 2rem 1.5rem; display: none; animation: fadeIn 0.4s ease forwards;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Result Headers (Carrier & ETA) */
+        .status-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .carrier-badge {
+            display: inline-flex; align-items: center; background: linear-gradient(90deg, #064e3b, #10b981, #064e3b);
+            padding: 0.6rem 1rem; border-radius: 8px; font-size: 1rem; font-weight: 800; color: #ffffff;
+            border: 1px solid #34d399; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); text-transform: uppercase;
+        }
+        .carrier-badge span { margin: 0 8px; }
+
+        /* NIEUW: ETA BADGE */
+        .eta-badge {
+            display: inline-flex; align-items: center; background: rgba(168, 85, 247, 0.15);
+            padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.95rem; font-weight: 700; color: #e9d5ff;
+            border: 1px solid rgba(168, 85, 247, 0.5); box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .eta-highlight { color: #fff; font-weight: 900; margin-left: 6px; text-shadow: 0 0 8px rgba(255,255,255,0.6); }
+
+        .timeline { position: relative; padding-left: 2rem; width: 100%; }
+        .timeline::before { content: ''; position: absolute; left: 8px; top: 5px; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.1); }
+        .timeline-item { position: relative; margin-bottom: 2rem; }
+        
+        .timeline-dot { position: absolute; left: -2rem; top: 5px; width: 16px; height: 16px; background: #222; border: 2px solid #555; transform: rotate(45deg); z-index: 1; }
+        .timeline-item.active .timeline-dot { background: var(--accent-green); border-color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
+
+        .timeline-date { font-size: 0.75rem; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem; font-weight: 600; }
+        .timeline-status { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;}
+        .timeline-location { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;}
+
+        .live-badge {
+            display: inline-flex; align-items: center; background: rgba(16, 185, 129, 0.15); 
+            color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.4); 
+            font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; animation: pulse-green 2s infinite;
+        }
+        .live-badge::before { content: ''; display: inline-block; width: 5px; height: 5px; background: var(--accent-green); border-radius: 50%; margin-right: 5px; box-shadow: 0 0 8px var(--accent-green); }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        .loading { text-align: center; color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace; display: none; margin-top: 2rem; }
+
+        @media (max-width: 600px) {
+            .search-box { flex-direction: column; gap: 10px; } .search-box button { width: 100%; padding: 1rem; }
+            .carriers-grid { gap: 8px; } .carrier-box { min-width: 30%; padding: 8px; }
+            .css-3d-logo::before { display: none; } .rj-watermark { font-size: 80vw; }
+            .osint-map { height: 180px; }
+            .status-header-container { flex-direction: column; align-items: flex-start; }
+            .eta-badge { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-layer">
+        <div class="rj-watermark">RJ</div>
+        <div class="star-wrapper" style="top: 10%; left: -10%;"><div class="shooting-star" style="animation: active-shoot 4.5s 0s linear infinite;"></div></div>
+        <div class="star-wrapper" style="top: -10%; left: 30%;"><div class="shooting-star" style="animation: active-shoot 3.8s 2s linear infinite;"></div></div>
+        <div class="star-wrapper" style="top: 40%; left: -10%;"><div class="shooting-star" style="animation: active-shoot 5s 1.5s linear infinite;"></div></div>
+        <div class="star-wrapper" style="top: -20%; left: 70%;"><div class="shooting-star" style="animation: active-shoot 4s 3s linear infinite;"></div></div>
+        <div class="neon-line line-pink"></div>
+        <div class="neon-line line-purple"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo-container">
+            <h1 class="css-3d-logo">RJ TRACKING</h1>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="trackingInput" placeholder="Vul je trackingnummer in (bijv. 3SABCD... of LEIPZIG1)" autocomplete="off">
+                <button onclick="trackParcel()">Volgen</button>
+            </div>
+        </div>
+
+        <div class="carriers-grid">
+            <div class="carrier-box box-dhl"><span class="logo-dhl">DHL</span></div>
+            <div class="carrier-box box-postnl"><span class="logo-postnl">postnl</span></div>
+            <div class="carrier-box box-dpd"><span class="logo-dpd">dpd</span></div>
+            <div class="carrier-box box-ups"><span class="logo-ups">UPS</span></div>
+            <div class="carrier-box box-fedex"><span class="logo-fedex"><span class="fedex-fed">Fed</span><span class="fedex-ex">Ex</span></span></div>
+            <div class="carrier-box box-aliexpress"><span class="logo-ali">AliExpress</span></div>
+            <div class="carrier-box box-shein"><span class="logo-shein">SHEIN</span></div>
+        </div>
+
+        <div class="loading" id="loadingState">
+            Beveiligde verbinding maken en coördinaten ophalen...
+        </div>
+
+        <div class="results-container" id="resultsArea">
+            
+            <div class="status-header-container">
+                <div class="carrier-badge">
+                    💎 <span id="carrierName">KOERIER: BEREKENEN...</span> 💎
+                </div>
+                <div class="eta-badge" id="etaDisplay">
+                    VERWACHTE BEZORGING: <span class="eta-highlight">BEREKENEN...</span>
+                </div>
+            </div>
+
+            <div class="osint-map">
+                <iframe id="mapIframe" class="map-iframe" src=""></iframe>
+                <div class="map-grid-overlay"></div>
+
+                <div class="osint-text osint-top-left">
+                    SECURE SAT-LINK: <span class="osint-live-tag">ACTIVE</span><br>
+                    <span id="mapTargetText">TARGET: CALCULATING...</span>
+                </div>
+                <div class="osint-text osint-bottom-right" id="mapCoordsText">
+                    LAT: --° N<br>LON: --° E
+                </div>
+                
+                <div class="crosshair-x"></div>
+                <div class="crosshair-y"></div>
+                <div class="radar-ping-container">
+                    <div class="radar-dot"></div>
+                    <div class="radar-ring"></div>
+                    <div class="radar-ring delay"></div>
+                </div>
+            </div>
+
+            <div class="timeline" id="timelineArea">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const carriers = ['DHL', 'POSTNL', 'DPD', 'UPS', 'FEDEX', 'ALIEXPRESS', 'SHEIN'];
+        
+        // 3 Compleet verschillende routes met uitgebreide stappen en ETA inschattingen
+        const routes = [
+            // Route 0: In Transit - Leipzig Hub (Duitsland) - Zeer uitgebreid
+            {
+                eta: "Over 2-3 werkdagen",
+                steps: [
+                    { date: "Zojuist", status: "Aangekomen op internationaal sorteercentrum", location: "Leipzig, Duitsland", lat: "51.4239", lon: "12.2363", bbox: "12.18,51.38,12.28,51.45", active: true },
+                    { date: "Vandaag, 04:15", status: "Vlucht gearriveerd op bestemming", location: "Luchthaven Leipzig/Halle (LEJ)", lat: "51.4239", lon: "12.2363" },
+                    { date: "Gisteren, 18:30", status: "Vlucht vertrokken", location: "Shenzhen, China", lat: "22.5431", lon: "114.0579" },
+                    { date: "Gisteren, 14:00", status: "Vrijgegeven door douane (Export)", location: "Shenzhen Douane, China", lat: "22.5333", lon: "114.0667" },
+                    { date: "2 Dagen geleden, 09:45", status: "Zending gesorteerd in regionaal depot", location: "Guangzhou, China", lat: "23.1291", lon: "113.2644" },
+                    { date: "3 Dagen geleden, 16:20", status: "Pakket opgehaald bij afzender", location: "Guangzhou, China", lat: "23.1291", lon: "113.2644" },
+                    { date: "3 Dagen geleden, 10:00", status: "Zending aangemeld door afzender", location: "Systeemgegevens", lat: "0.0000", lon: "0.0000" }
+                ]
+            },
+            // Route 1: Aankomst - Schiphol (Nederland) - Zeer uitgebreid
+            {
+                eta: "Morgen, 10:00 - 14:00",
+                steps: [
+                    { date: "Zojuist", status: "Pakket wordt verwerkt door de douane", location: "Schiphol, Nederland", lat: "52.3105", lon: "4.7683", bbox: "4.73,52.29,4.80,52.33", active: true },
+                    { date: "Vanochtend, 08:30", status: "Aangekomen in land van bestemming", location: "Luchthaven Schiphol (AMS)", lat: "52.3105", lon: "4.7683" },
+                    { date: "Vanochtend, 07:15", status: "Vlucht gearriveerd", location: "Luchthaven Schiphol (AMS)", lat: "52.3105", lon: "4.7683" },
+                    { date: "Gisteren, 23:45", status: "Onderweg naar bestemming", location: "Internationaal Luchtruim", lat: "51.4700", lon: "-0.4543" },
+                    { date: "Gisteren, 18:20", status: "Vertrokken van internationale luchthaven", location: "Londen Heathrow (LHR), VK", lat: "51.4700", lon: "-0.4543" },
+                    { date: "Gisteren, 10:15", status: "Pakket overgedragen aan luchtvaartmaatschappij", location: "Londen, VK", lat: "51.5074", lon: "-0.1278" }
+                ]
+            },
+            // Route 2: Onderweg - Lokaal (Amsterdam) - Zeer uitgebreid
+            {
+                eta: "Vandaag, 14:30 - 16:30",
+                steps: [
+                    { date: "Zojuist", status: "Pakket is meegegeven aan de bezorger", location: "Amsterdam, Nederland", lat: "52.3676", lon: "4.9041", bbox: "4.85,52.34,4.95,52.39", active: true },
+                    { date: "Vanochtend, 07:45", status: "Gesorteerd voor bezorgroute", location: "Depot Amsterdam", lat: "52.3956", lon: "4.8193" },
+                    { date: "Vanochtend, 06:10", status: "Aangekomen op lokaal distributiecentrum", location: "Depot Amsterdam", lat: "52.3956", lon: "4.8193" },
+                    { date: "Gisteren, 22:30", status: "Onderweg naar lokaal depot", location: "Snelweg A2, Nederland", lat: "52.1500", lon: "5.0000" },
+                    { date: "Gisteren, 19:15", status: "Gesorteerd in landelijk sorteercentrum", location: "Nieuwegein, Nederland", lat: "52.0294", lon: "5.0817" },
+                    { date: "Gisteren, 14:00", status: "Pakket ontvangen door koerier", location: "Distributiecentrum", lat: "52.0000", lon: "5.1000" }
+                ]
+            }
+        ];
+
+        // Functie om op basis van de ingevoerde tekst ALTIJD dezelfde koerier te kiezen
+        function getCarrierFromInput(input) {
+            let hash = 0;
+            for (let i = 0; i < input.length; i++) {
+                hash += input.charCodeAt(i);
+            }
+            return carriers[hash % carriers.length];
+        }
+
+        // Functie om een route te kiezen op basis van de tekst
+        function getRouteFromInput(input) {
+            let hash = 0;
+            for (let i = 0; i < input.length; i++) {
+                hash += input.charCodeAt(i);
+            }
+            return routes[hash % routes.length];
+        }
+
+        function trackParcel() {
+            const input = document.getElementById('trackingInput').value.trim().toUpperCase();
+            const loading = document.getElementById('loadingState');
+            const results = document.getElementById('resultsArea');
+            const timeline = document.getElementById('timelineArea');
+            const carrierBadge = document.getElementById('carrierName');
+            const etaDisplay = document.getElementById('etaDisplay');
+            const mapIframe = document.getElementById('mapIframe');
+            const mapTargetText = document.getElementById('mapTargetText');
+            const mapCoordsText = document.getElementById('mapCoordsText');
+
+            if (!input) {
+                alert("Vul a.u.b. een trackingnummer in.");
+                return;
+            }
+
+            // Reset schermen en iframe link
+            results.style.display = 'none';
+            loading.style.display = 'block';
+            mapIframe.src = ""; // Maak leeg tijdens laden
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+                
+                // 1. Kies een consistente koerier en route op basis van het trackingnummer
+                const selectedCarrier = getCarrierFromInput(input);
+                const currentRouteData = getRouteFromInput(input);
+                const currentRouteSteps = currentRouteData.steps;
+                
+                // 2. Update Carrier en ETA text
+                carrierBadge.textContent = `KOERIER: ${selectedCarrier}`;
+                etaDisplay.innerHTML = `VERWACHTE BEZORGING: <span class="eta-highlight">${currentRouteData.eta}</span>`;
+
+                // 3. Zoek de actieve status (de huidige locatie)
+                const activeStep = currentRouteSteps.find(step => step.active) || currentRouteSteps[0];
+
+                // 4. Bouw de Tijdlijn
+                timeline.innerHTML = '';
+                currentRouteSteps.forEach((step) => {
+                    const isActive = step.active ? 'active' : '';
+                    const liveBadge = step.active ? '<span class="live-badge">LIVE</span>' : '';
+                    
+                    timeline.innerHTML += `
+                        <div class="timeline-item ${isActive}">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-date">${step.date}</div>
+                            <div class="timeline-status">${step.status} ${liveBadge}</div>
+                            <div class="timeline-location">${step.location}</div>
+                        </div>
+                    `;
+                });
+
+                // 5. Update de tekst in de Map Overlay
+                mapTargetText.textContent = `TARGET: ${activeStep.location.toUpperCase()}`;
+                mapCoordsText.innerHTML = `LAT: ${activeStep.lat}° N<br>LON: ${activeStep.lon}° E`;
+
+                // 6. Toon het resultaat scherm
+                results.style.display = 'block';
+
+                // 7. Laad de kaart
+                // We gebruiken de specifieke BBOX coördinaten van de actieve locatie, als die er niet is gebruiken we een fallback rondom de lat/lon
+                let bbox = activeStep.bbox;
+                if (!bbox) {
+                    // Simpele BBOX calculatie als fallback
+                    const lat = parseFloat(activeStep.lat);
+                    const lon = parseFloat(activeStep.lon);
+                    bbox = `${lon-0.05},${lat-0.02},${lon+0.05},${lat+0.02}`;
+                }
+                mapIframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
+
+            }, 1200);
+        }
+
+        document.getElementById('trackingInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') trackParcel();
+        });
+    </script>
+</body>
+</html>
